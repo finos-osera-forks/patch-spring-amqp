@@ -76,7 +76,8 @@ See <<rabbitconnectionfactorybean-configuring-ssl>>
 
 | verifyHostname
 | true
-| Enable server hostname verification for TLS connections.
+| Deprecated; has no effect.
+Since `amqp-client` 5.14.3.1-osera-00008, hostname verification is enabled automatically whenever TLS is configured.
 See <<rabbitconnectionfactorybean-configuring-ssl>>
 
 | sslAlgorithm

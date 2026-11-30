@@ -59,7 +59,7 @@ ext {
 	micrometerVersion = '1.8.13'
 	mockitoVersion = '3.11.2'
 	rabbitmqStreamVersion = '0.4.0'
-	rabbitmqVersion = project.hasProperty('rabbitmqVersion') ? project.rabbitmqVersion : '5.14.3'
+	rabbitmqVersion = project.hasProperty('rabbitmqVersion') ? project.rabbitmqVersion : '5.14.3.1-osera-00009'
 	rabbitmqHttpClientVersion = '3.12.1'
 	reactorVersion = '2020.0.37'
 	snappyVersion = '1.1.8.4'

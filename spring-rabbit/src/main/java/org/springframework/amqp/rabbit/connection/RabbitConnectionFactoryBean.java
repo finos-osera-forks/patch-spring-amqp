@@ -150,13 +150,9 @@ public class RabbitConnectionFactoryBean extends AbstractFactoryBean<ConnectionF
 
 	private String sslAlgorithm = DEFAULT_PROTOCOL;
 
-	private boolean sslAlgorithmSet;
-
 	private SecureRandom secureRandom;
 
 	private boolean skipServerCertificateValidation;
-
-	private boolean enableHostnameVerification = true;
 
 	private String keyStoreAlgorithm = SUN_X509;
 
@@ -183,9 +179,10 @@ public class RabbitConnectionFactoryBean extends AbstractFactoryBean<ConnectionF
 	 * This would be used if useSSL is set to true and should only be used on dev or Qa regions
 	 * skipServerCertificateValidation should <b> never be set to true in production</b>
 	 * @param skipServerCertificateValidation Flag to override Server side certificate checks;
-	 * if set to {@code true} {@link com.rabbitmq.client.TrustEverythingTrustManager} would be used.
+	 * if set to {@code true} {@link com.rabbitmq.client.ConnectionFactory#useTlsWithNoVerification()}
+	 * would be used (in which case {@link #setSslAlgorithm(String) sslAlgorithm} is ignored).
 	 * @since 1.6.6
-	 * @see com.rabbitmq.client.TrustEverythingTrustManager
+	 * @see com.rabbitmq.client.ConnectionFactory#useTlsWithNoVerification()
 	 */
 	public void setSkipServerCertificateValidation(boolean skipServerCertificateValidation) {
 		this.skipServerCertificateValidation = skipServerCertificateValidation;
@@ -213,7 +210,6 @@ public class RabbitConnectionFactoryBean extends AbstractFactoryBean<ConnectionF
 	 */
 	public void setSslAlgorithm(String sslAlgorithm) {
 		this.sslAlgorithm = sslAlgorithm;
-		this.sslAlgorithmSet = true;
 	}
 
 	/**
@@ -660,10 +656,14 @@ public class RabbitConnectionFactoryBean extends AbstractFactoryBean<ConnectionF
 	 * <code>useSslProtocol</code> methods. Requires amqp-client 5.4.0 or later.
 	 * @param enable false to disable.
 	 * @since 2.0.6
-	 * @see com.rabbitmq.client.ConnectionFactory#enableHostnameVerification()
+	 * @deprecated in favor of relying on {@code amqp-client}'s secure-by-default TLS behavior.
+	 * Since {@code amqp-client} 5.14.3.1-osera-00008, {@link ConnectionFactory#useSslProtocol()}
+	 * and related methods enable hostname verification automatically, so this property has no effect.
+	 * @see ConnectionFactory#enableHostnameVerification()
 	 */
+	@Deprecated
 	public void setEnableHostnameVerification(boolean enable) {
-		this.enableHostnameVerification = enable;
+		// no-op: amqp-client 5.14.3.1-osera-00008+ enables hostname verification in useSslProtocol*
 	}
 
 	/**
@@ -793,9 +793,6 @@ public class RabbitConnectionFactoryBean extends AbstractFactoryBean<ConnectionF
 				SSLContext context = createSSLContext();
 				context.init(keyManagers, trustManagers, this.secureRandom);
 				this.connectionFactory.useSslProtocol(context);
-				if (this.enableHostnameVerification) {
-					this.connectionFactory.enableHostnameVerification();
-				}
 			}
 		}
 		catch (Exception e) {
@@ -805,12 +802,7 @@ public class RabbitConnectionFactoryBean extends AbstractFactoryBean<ConnectionF
 
 	private void setupBasicSSL() throws NoSuchAlgorithmException, KeyManagementException, KeyStoreException {
 		if (this.skipServerCertificateValidation) {
-			if (this.sslAlgorithmSet) {
-				this.connectionFactory.useSslProtocol(this.sslAlgorithm);
-			}
-			else {
-				this.connectionFactory.useSslProtocol();
-			}
+			this.connectionFactory.useTlsWithNoVerification();
 		}
 		else {
 			useDefaultTrustStoreMechanism();
@@ -887,9 +879,6 @@ public class RabbitConnectionFactoryBean extends AbstractFactoryBean<ConnectionF
 		trustManagerFactory.init((KeyStore) null);
 		sslContext.init(null, trustManagerFactory.getTrustManagers(), null);
 		this.connectionFactory.useSslProtocol(sslContext);
-		if (this.enableHostnameVerification) {
-			this.connectionFactory.enableHostnameVerification();
-		}
 	}
 
 }
