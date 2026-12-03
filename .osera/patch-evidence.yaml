@@ -1,7 +1,7 @@
 # Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 2.4.17.1-osera-00002
+release: 2.4.17.1-osera-00003
 baseline: v2.4.17+patch.baseline
 fixes:
   - cve: CVE-2026-41701
@@ -11,7 +11,6 @@ fixes:
     basis: adapted
     artifacts:
       - org.springframework.amqp:spring-rabbit
-    note: Carried from 2.4.17.1-backpatch-00001; ported onto 2.4.17; fixed at 2.4.17.1-backpatch-00001 (backpatch-spring-amqp@9a00b22).
   - cve: CVE-2026-41714
     upstream_fix_url: https://github.com/spring-projects/spring-amqp/commit/690da5c2e614298728a955f52c75039969a6c3c7
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-41714
@@ -19,12 +18,18 @@ fixes:
     basis: adapted
     artifacts:
       - org.springframework.amqp:spring-rabbit
-    note: New in this release; ported onto 2.4.17; fixed at 2.4.17.1-backpatch-00002 (backpatch-spring-amqp@f35bed4).
+  - cve: CVE-2026-63336
+    upstream_fix_url: https://github.com/spring-projects/spring-amqp/commit/351e871cba36c6ce22a3b2caf545b63e3707187f
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-63336
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-spring-amqp/commit/b2eef98
+    basis: adapted
+    artifacts:
+      - org.springframework.amqp:spring-rabbit
 tests:
-  commit: 9ad98221b4ca9c2c518b4efa4b6f1176c8ddd680
+  commit: 55374a20c9b286ac32623ca48f4c16620e32db00
   command: gradlew :spring-rabbit:test --continue
-  runtime: openjdk version 11.0.20 2023-07-18 LTS, Gradle wrapper
-  report: spring-rabbit-2.4.17.1-osera-00002-tests.zip
-  report_sha256: 5c8857c1ccf73cb4c1f4dbe325e3cc4443f3411b9951d1904876a850b04d4405
+  runtime: openjdk version "11.0.33.1" 2026-11-17 LTS (Docker azul/zulu-openjdk:11), Gradle wrapper
+  report: spring-rabbit-2.4.17.1-osera-00003-tests.zip
+  report_sha256: f7cd7e2cc31db0ec103d7f5b656863871b862f97882f5b78245e7e652bf7c3fd
   result: pass
-  note: 2397 tests at the patch commit, 63 of them skipped by the suite, 0 failed, 0 errors.
+  note: "2397 tests at the patch commit, 62 of them skipped by the suite, 0 failed, 0 errors. Run in Docker azul/zulu-openjdk:11 against a RabbitMQ 3.11 broker (Docker rabbitmq:3.11-management) sharing the build's network namespace."
